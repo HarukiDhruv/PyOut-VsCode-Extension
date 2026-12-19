@@ -1,24 +1,8 @@
-#  PyOut – VS Code Extension for Inline Python Output
+# PyOut
 
-[![Visual Studio Marketplace](https://img.shields.io/badge/VSCode-PyOut-blue?logo=visualstudiocode)](https://marketplace.visualstudio.com/)  
-[![MIT License](https://img.shields.io/github/license/HarukiDhruv/PyOut-VsCode-Extension)](LICENSE)  
-[![Open Source](https://img.shields.io/badge/Open%20Source-Contribution%20Welcome-brightgreen)](https://github.com/HarukiDhruv/PyOut-VsCode-Extension/issues)
+PyOut displays Python output beside your code in VS Code. [Watch the demo](./assests/demo.mp4).
 
->  Execute Python code and view output **inline next to the line** – just like magic.  
-> ✨Designed for productivity, learning, and fun — all in one extension!
-
----
-
-## 🎥 Demo
-
-Watch the full demo [here](./assests/demo.mp4) or [download it](./assests/demo.mp4).
-
-![Click to play](https://img.shields.io/badge/Watch-Demo-blue?logo=playstation)
-
-
----
-
-##  Key Features
+## Features
 
 | Feature                   | Description                                                                 |
 |---------------------------|-----------------------------------------------------------------------------|
@@ -29,7 +13,7 @@ Watch the full demo [here](./assests/demo.mp4) or [download it](./assests/demo.m
 
 ---
 
-##  How It Works
+## How it works (illustrative example)
 
 ```ts
 // 1. Listen to Python execution
@@ -46,53 +30,16 @@ function showInlineOutput(line: number, output: string) {
 }
 ```
 
-## Clone the repo
-```git clone https://github.com/HarukiDhruv/PyOut-VsCode-Extension.git ```
+## Development setup
 
-# Install dependencies
-```cd PyOut-VsCode-Extension
- npm install
+```bash
+git clone https://github.com/HarukiDhruv/PyOut-VsCode-Extension.git
+cd PyOut-VsCode-Extension
+npm install
 ```
 
-# Open Source Contribution
-This project is proudly part of the VS Code Open Source Ecosystem 
-We built it while learning the internals of the VS Code extension API, TypeScript, and how to extend developer tooling.
+## Contributing
 
-## Built by:
-Dhruba Hazarika & Ujwal Thakur 
+Fork the repository, make your changes on a feature branch and open a pull request describing how you tested them.
 
-## Contributions are welcome!
-
-# Fork & clone
-git clone https://github.com/HarukiDhruv/PyOut-VsCode-Extension.git
-
-# Create feature branch
-git checkout -b feat/your-feature
-
-# Make your changes and commit
-git commit -m "Add: Your awesome feature"
-
-# Push and open a PR
-git push origin feat/your-feature
-
-# Let's build the future of developer experience — together.
-
-Let me know if you'd like to add:
-- GIFs or demo videos hosted elsewhere
-- Contribution guidelines (CONTRIBUTING.md)
-- Badges for NPM if you publish
-- “Roadmap” section for features
-
-Would you also like to auto-generate a `CONTRIBUTING.md` or `LICENSE` file?
-
----
-
-## Hope We are doing some Good Stuff
-
-Thanks for checking out **PyOut** — your support means a lot.
-
-Do Visit:  [@HarukiDhruv](https://github.com/HarukiDhruv) 
-
-Happy Coding! 
-
-
+Built by Dhruba Hazarika and Ujwal Thakur.
