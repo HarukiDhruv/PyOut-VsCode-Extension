@@ -4,8 +4,6 @@ import * as fs from 'fs';
 import * as path from 'path';
 import fetch from 'node-fetch';
 
-const GEMINI_API_KEY = 'AIzaSyCUxck-lw6eG6h2Lt1jDRf2gXOJKbEgua4';
-
 const themes = {
     'Cyber Glow': { color: '#00f7ff' },
     'Sunset Drive': { color: '#ff8a5c' },
@@ -16,26 +14,28 @@ const themes = {
 };
 type ThemeName = keyof typeof themes;
 
-async function callGeminiAPI(code: string): Promise<string> {
-    const API_URL = `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash-latest:generateContent?key=${GEMINI_API_KEY}`;
+async function callGeminiAPI(code: string, secrets: vscode.SecretStorage): Promise<string> {
+    const apiKey = await secrets.get('pyout.geminiApiKey');
+    if (!apiKey) {
+        return 'Set your Gemini API key using PyOut: Set API Key in the Command Palette.';
+    }
+    const API_URL = `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash-latest:generateContent`;
     const prompt = `Explain this Python code to a beginner in simple language: \n\n\`\`\`python\n${code}\n\`\`\``;
 
     try {
         const response = await fetch(API_URL, {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
             body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
         });
 
         if (!response.ok) {
-            const errorBody = await response.text();
-            return `Error: API request failed with status ${response.status}. ${errorBody}`;
+            return `Error: API request failed with status ${response.status}.`;
         }
 
         const data: any = await response.json();
         return data.candidates?.[0]?.content.parts[0].text || 'No explanation found.';
     } catch (error) {
-        console.error(error);
         return 'Error: Failed to connect to the Gemini API.';
     }
 }
@@ -45,6 +45,23 @@ let timeout: NodeJS.Timeout | undefined;
 
 export function activate(context: vscode.ExtensionContext) {
     console.log('PyOut is now active!');
+
+    const apiKeyCommand = vscode.commands.registerCommand('pyout.setApiKey', async () => {
+        const value = await vscode.window.showInputBox({
+            prompt: 'Enter your Gemini API key',
+            password: true,
+            ignoreFocusOut: true
+        });
+        if (value === undefined) { return; }
+        const key = value.trim();
+        if (!key) {
+            await context.secrets.delete('pyout.geminiApiKey');
+            vscode.window.showInformationMessage('PyOut API key removed.');
+            return;
+        }
+        await context.secrets.store('pyout.geminiApiKey', key);
+        vscode.window.showInformationMessage('PyOut API key saved securely.');
+    });
 
     const themeCommand = vscode.commands.registerCommand('pyout.selectTheme', async () => {
         const themeNames = Object.keys(themes) as ThemeName[];
@@ -60,18 +77,19 @@ export function activate(context: vscode.ExtensionContext) {
     const textChangeDisposable = vscode.workspace.onDidChangeTextDocument((event) => {
         const editor = vscode.window.activeTextEditor;
         if (editor && event.document === editor.document) {
-            updateOutput(editor);
+            updateOutput(editor, context.secrets);
         }
     });
 
     const selectionChangeDisposable = vscode.window.onDidChangeTextEditorSelection((event) => {
-        updateOutput(event.textEditor);
+        updateOutput(event.textEditor, context.secrets);
     });
 
-    context.subscriptions.push(themeCommand, textChangeDisposable, selectionChangeDisposable);
+    context.subscriptions.push(apiKeyCommand, themeCommand, textChangeDisposable, selectionChangeDisposable);
 }
 
-function updateOutput(editor: vscode.TextEditor) {
+function updateOutput(editor: vscode.TextEditor, secrets: vscode.SecretStorage) {
+    if (editor.document.languageId !== 'python' || !vscode.workspace.isTrusted) { return; }
     clearTimeout(timeout);
     timeout = setTimeout(async () => {
         const selection = editor.selection;
@@ -91,7 +109,7 @@ function updateOutput(editor: vscode.TextEditor) {
                     title: "PyOut: Explaining code...",
                     cancellable: false
                 }, async () => {
-                    const explanation = await callGeminiAPI(codeToExplain);
+                    const explanation = await callGeminiAPI(codeToExplain, secrets);
                     vscode.window.showInformationMessage(explanation);
                 });
             }

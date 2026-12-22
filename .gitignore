@@ -1,10 +1,8 @@
-<<<<<<< HEAD
 out
 dist
 node_modules
 .vscode-test/
 *.vsix
-=======
 # Logs
 logs
 *.log
@@ -144,4 +142,5 @@ dist
 # Vite logs files
 vite.config.js.timestamp-*
 vite.config.ts.timestamp-*
->>>>>>> 242d6fe89b7ff0091c1e8da8dc5aa6756f02fc9a
+
+temp_pyout.py
